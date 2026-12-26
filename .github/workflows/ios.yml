@@ -1,0 +1,125 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        working-directory: ios-app
+        run: xcodegen generate
+
+      - name: Build unsigned arm64 app
+        working-directory: ios-app
+        run: |
+          set -o pipefail
+          xcodebuild -project Zhichangan.xcodeproj -scheme Zhichangan \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/DerivedData 2>&1 | tee build-xcode.log | tail -100
+
+      - name: Validate and package IPA
+        working-directory: ios-app
+        run: |
+          set -e
+          APP=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "app: $APP"
+          test -d "$APP"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          echo "exec: $EXEC"
+          test -x "$APP/$EXEC"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "bundle: $BUNDLE_ID version: $VERSION build: $BUILD"
+          test "$BUNDLE_ID" = "com.gcjer.zhichangan"
+          test -f "$APP/Assets.car"
+          lipo -info "$APP/$EXEC"
+          mkdir -p build/Payload
+          rm -rf build/Payload/Zhichangan.app
+          cp -R "$APP" build/Payload/
+          cd build
+          rm -f Zhichangan-unsigned.ipa
+          zip -qry Zhichangan-unsigned.ipa Payload
+          shasum -a 256 Zhichangan-unsigned.ipa > Zhichangan-unsigned.ipa.sha256
+          ls -lh Zhichangan-unsigned.ipa
+          cat Zhichangan-unsigned.ipa.sha256
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zhichangan-unsigned-ipa
+          path: |
+            ios-app/build/Zhichangan-unsigned.ipa
+            ios-app/build/Zhichangan-unsigned.ipa.sha256
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios-app/build-xcode.log
+          if-no-files-found: ignore
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          SHA=$(cut -d' ' -f1 ios-app/build/Zhichangan-unsigned.ipa.sha256)
+          SIZE=$(stat -f%z ios-app/build/Zhichangan-unsigned.ipa)
+          cat > ios-app/build/ios-update.json <<EOF
+          {
+            "version": "${VERSION}",
+            "build": 1,
+            "ipa": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Zhichangan-unsigned.ipa",
+            "sha256": "${SHA}",
+            "size": ${SIZE},
+            "notes": "智长安 iOS ${VERSION} 未签名构建，使用 AltStore / Sideloadly / 爱思助手签名安装。"
+          }
+          EOF
+          cat > ios-app/build/release-notes.md <<EOF
+          ## 智长安 iOS ${VERSION}
+
+          原生 SwiftUI 版首个构建（未签名 arm64 IPA）。
+
+          - 手机号 + 短信验证码登录 / Token 登录 / 演示模式
+          - 车辆列表与实时车况
+          - 12 项快捷控车、全部指令、空调面板、PIN 控车码
+          - 1004 账户安全验证
+          - Keychain 保存会话与控车码，RSA-OAEP(SHA-256) 加密控车
+
+          ### 安装说明
+
+          IPA 未签名，需要使用 AltStore、Sideloadly、爱思助手等工具配合自己的 Apple ID 签名后安装。免费 Apple ID 签名 7 天有效，到期重新签名即可。
+
+          SHA-256: \`${SHA}\`
+          EOF
+          FILES="ios-app/build/Zhichangan-unsigned.ipa ios-app/build/Zhichangan-unsigned.ipa.sha256 ios-app/build/ios-update.json"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "智长安 iOS ${VERSION}" --notes-file ios-app/build/release-notes.md
+          fi

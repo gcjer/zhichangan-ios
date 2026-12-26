@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>智长安 iOS · 下载</title>
+<style>
+  :root { --bg:#F2F5FA; --card:#fff; --ink:#122039; --muted:#56677E; --accent:#0064D9; --soft:#E0EEFF; --line:#DCE4EF; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:36px 20px 56px; }
+  .hero { text-align:center; }
+  .icon { width:96px; height:96px; border-radius:24px; box-shadow:0 12px 30px rgba(0,50,120,.18); }
+  h1 { font-size:32px; margin:18px 0 6px; letter-spacing:-.4px; }
+  .sub { color:var(--muted); font-size:15px; margin:0; }
+  .card { background:var(--card); border-radius:22px; padding:22px; margin-top:20px; box-shadow:0 2px 10px rgba(20,40,80,.04); }
+  .btn { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; font-size:17px; padding:16px; border-radius:16px; margin-top:14px; }
+  .btn.secondary { background:var(--soft); color:var(--accent); font-size:14px; padding:12px; margin-top:10px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  p, li { font-size:14px; line-height:1.75; color:var(--muted); }
+  ul { padding-left:20px; margin:8px 0; }
+  code { background:var(--bg); padding:2px 6px; border-radius:6px; color:var(--ink); font-size:12px; word-break:break-all; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .chip { background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; color:var(--muted); }
+  .footer { text-align:center; margin-top:26px; color:var(--muted); font-size:12px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img class="icon" src="icon.png" alt="智长安">
+    <h1>智长安 iOS</h1>
+    <p class="sub">原生 SwiftUI 远程控车 · iOS 16.0+</p>
+    <div class="meta" style="justify-content:center">
+      <span class="chip">v1.0.0 (1)</span>
+      <span class="chip">arm64</span>
+      <span class="chip">未签名 IPA</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>下载</h2>
+    <p>下载后需使用 AltStore / Sideloadly / 爱思助手等工具，配合自己的 Apple ID 签名安装。</p>
+    <a class="btn" href="https://github.com/gcjer/zhichangan-ios/releases/latest/download/Zhichangan-unsigned.ipa">下载 Zhichangan-unsigned.ipa</a>
+    <a class="btn secondary" href="https://github.com/gcjer/zhichangan-ios/releases/latest">查看 Release 与 SHA-256</a>
+    <a class="btn secondary" href="https://github.com/gcjer/zhichangan-ios">GitHub 源码仓库</a>
+  </div>
+
+  <div class="card">
+    <h2>安装步骤（Sideloadly 示例）</h2>
+    <ul>
+      <li>在电脑安装 <a href="https://sideloadly.io/" target="_blank" rel="noreferrer">Sideloadly</a> 或 AltStore。</li>
+      <li>用数据线连接 iPhone，把 <code>Zhichangan-unsigned.ipa</code> 拖入工具。</li>
+      <li>输入自己的 Apple ID，按提示签名并安装到设备。</li>
+      <li>首次运行需在 iPhone「设置 → 通用 → VPN与设备管理」中信任开发者证书。</li>
+      <li>免费 Apple ID 签名有效期为 7 天，到期后重新签名即可。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>功能</h2>
+    <ul>
+      <li>手机号 + 短信验证码登录，或粘贴 Token 登录；内置演示模式。</li>
+      <li>车辆列表、多车切换、实时车况、30 秒自动刷新。</li>
+      <li>解锁/锁车/车窗/天窗/寻车/启动/熄火/闪灯/空调等控车指令。</li>
+      <li>控车码 PIN 保存在 iOS Keychain，支持账户安全验证（1004）。</li>
+      <li>控车数据使用官方 v3 通道与 RSA-OAEP(SHA-256) 加密。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>说明</h2>
+    <p>本项目为个人自用工具，非长安汽车官方应用。仓库不包含任何签名证书或描述文件。iOS 系统限制下，未签名 IPA 不能直接点击安装，必须使用签名工具；如后续配置 Apple 开发者证书，可在 GitHub Actions 中扩展为签名构建。</p>
+  </div>
+
+  <div class="footer">智长安 iOS · <a href="https://github.com/gcjer/zhichangan-ios">github.com/gcjer/zhichangan-ios</a></div>
+</div>
+</body>
+</html>

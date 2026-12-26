@@ -1,0 +1,29 @@
+# 本地 Android / 逆向 / 构建产物，不纳入 iOS 仓库
+android-app/
+ca_work/
+work/
+suisui_work/
+webapp/
+outputs/
+*.apk
+*.zip
+core.*
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Xcode / build
+ios-app/build/
+ios-app/*.xcodeproj/
+ios-app/*.xcworkspace/
+ios-app/Zhichangan/Info.plist
+DerivedData/
+.DS_Store
+__pycache__/
+*.pyc
+
+# 环境与凭据
+.env
+*.p12
+*.mobileprovision
