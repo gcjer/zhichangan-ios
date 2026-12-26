@@ -12,7 +12,7 @@ struct ApiError: LocalizedError {
     var errorDescription: String? { message }
 }
 
-enum ControlResult {
+enum ControlResult: Equatable {
     case completed
     case sentUnconfirmed
 }

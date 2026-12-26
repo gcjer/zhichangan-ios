@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 enum DS {
     static let canvas = Color(red: 0.949, green: 0.961, blue: 0.980)

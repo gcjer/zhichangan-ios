@@ -170,7 +170,7 @@ struct HomeView: View {
                             .font(.system(size: 12))
                             .foregroundColor(DS.muted)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(status?.remainedOilMile.map(String.init) ?? "—")
+                            Text(status?.remainedOilMile.map { String($0) } ?? "—")
                                 .font(.system(size: 34, weight: .bold))
                                 .foregroundColor(DS.ink)
                             if status?.remainedOilMile != nil {

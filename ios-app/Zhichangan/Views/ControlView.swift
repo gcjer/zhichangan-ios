@@ -228,8 +228,8 @@ struct ControlView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(model.logs.prefix(20).enumerated()), id: \.element.id) { index, log in
-                        if index > 0 { Hairline() }
+                    ForEach(Array(model.logs.prefix(20))) { log in
+                        Hairline()
                         HStack(spacing: 10) {
                             Circle()
                                 .fill(logColor(log.level))
@@ -307,8 +307,8 @@ struct AllCommandsView: View {
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(DS.muted)
                             VStack(spacing: 0) {
-                                ForEach(Array(group.commands.enumerated()), id: \.element.id) { index, command in
-                                    if index > 0 { Hairline() }
+                                ForEach(group.commands) { command in
+                                    Hairline()
                                     Button {
                                         model.triggerControl(command.cmd, label: command.label, extras: command.extras)
                                         dismiss()

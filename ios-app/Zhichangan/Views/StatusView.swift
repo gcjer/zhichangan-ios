@@ -214,19 +214,19 @@ struct StatusView: View {
             ]
         }
         return HStack(spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+            ForEach(items.indices, id: \.self) { index in
                 if index > 0 {
                     Rectangle()
                         .fill(DS.separator)
                         .frame(width: 1, height: 26)
                 }
                 VStack(spacing: 3) {
-                    Text(item.name)
+                    Text(items[index].name)
                         .font(.system(size: 12))
                         .foregroundColor(DS.muted)
-                    Text(item.value)
+                    Text(items[index].value)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(item.tone)
+                        .foregroundColor(items[index].tone)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
@@ -303,9 +303,9 @@ struct StatusView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(DS.muted)
             VStack(spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                ForEach(rows.indices, id: \.self) { index in
                     if index > 0 { Hairline() }
-                    InfoRow(label: row.0, value: row.1, tone: row.2)
+                    InfoRow(label: rows[index].0, value: rows[index].1, tone: rows[index].2)
                 }
             }
             .padding(.horizontal, 14)
@@ -388,9 +388,6 @@ struct StatusView: View {
                 }
             }
             .cardStyle(padding: 14)
-            .overlay(alignment: .bottom) {
-                EmptyView()
-            }
 
             VStack(spacing: 0) {
                 InfoRow(label: "经纬度", value: coordinateText(status))

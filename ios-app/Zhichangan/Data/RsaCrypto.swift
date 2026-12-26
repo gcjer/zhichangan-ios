@@ -9,9 +9,9 @@ enum RsaCrypto {
             throw ApiError(code: -1, message: "控车公钥格式错误")
         }
         let pkcs1 = try extractPKCS1(from: der)
-        let attributes: [CFString: Any] = [
-            kSecAttrKeyType: kSecAttrKeyTypeRSA,
-            kSecAttrKeyClass: kSecAttrKeyClassPublic
+        let attributes: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
+            kSecAttrKeyClass as String: kSecAttrKeyClassPublic
         ]
         var error: Unmanaged<CFError>?
         guard let key = SecKeyCreateWithData(pkcs1 as CFData, attributes as CFDictionary, &error) else {
@@ -74,7 +74,7 @@ enum RsaCrypto {
         guard bitString.tag == 0x03, bitString.value.count > 1 else {
             throw ApiError(code: -1, message: "公钥 BIT STRING 缺失")
         }
-        guard bitString.value.first == 0 else {
+        guard bitString.value.first == UInt8(0) else {
             throw ApiError(code: -1, message: "公钥 BIT STRING 未对齐")
         }
         return Data(bitString.value.dropFirst())
